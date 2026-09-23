@@ -138,6 +138,31 @@ main {
   background: radial-gradient(circle, rgba(2, 132, 199, 0.07) 0%, rgba(99, 102, 241, 0.035) 40%, transparent 70%);
 }
 
+/* Mobile Performance Override:
+   Eliminate 4 full-screen fixed elements with 40px blur running infinite animations on mobile GPU.
+   Replace with an efficient, static multi-stop radial gradient on body. */
+@media (max-width: 767px) {
+  .ambient-aurora {
+    display: none !important;
+  }
+  .aurora-orb {
+    animation: none !important;
+    display: none !important;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(0, 242, 254, 0.055) 0%, transparent 45%),
+      radial-gradient(circle at 85% 65%, rgba(121, 40, 202, 0.055) 0%, transparent 50%);
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+  }
+  [data-theme="light"] body {
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(2, 132, 199, 0.05) 0%, transparent 45%),
+      radial-gradient(circle at 85% 65%, rgba(99, 102, 241, 0.05) 0%, transparent 50%);
+  }
+}
+
 /* ── Theme Changing Lights Transition & Bloom ─────────────── */
 html.theme-transitioning,
 html.theme-transitioning *,

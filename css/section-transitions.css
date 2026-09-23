@@ -35,6 +35,23 @@ section:not(#hero).section-in-view .section-container {
   filter: blur(0);
 }
 
+/* Mobile performance optimization: Disable expensive real-time blurs on whole DOM trees */
+@media (max-width: 767px) {
+  section:not(#hero) .section-container {
+    filter: none !important;
+    transform: translateY(24px) scale(0.99);
+    will-change: opacity, transform;
+    transition:
+      opacity   0.65s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  section:not(#hero).section-in-view .section-container {
+    filter: none !important;
+    transform: translateY(0) scale(1);
+  }
+}
+
 /* ── Cascading Webflow Typography Stagger ──────────────────── */
 section:not(#hero) .eyebrow-label {
   opacity: 0;

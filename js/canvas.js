@@ -92,9 +92,10 @@ class SilkRibbon {
   }
 
   draw(ctx, time, palette) {
+    const isMobile = this.W < 768;
     const rgb = palette[this.colorKey] || palette.primary;
     const { r, g, b } = rgb;
-    const steps = Math.ceil(this.W / 16);
+    const steps = isMobile ? Math.ceil(this.W / 28) : Math.ceil(this.W / 16);
 
     // Curve points
     const pts = [];
@@ -129,18 +130,20 @@ class SilkRibbon {
       i === 0 ? ctx.moveTo(pts[i].x, pts[i].y) : ctx.lineTo(pts[i].x, pts[i].y);
     }
     ctx.strokeStyle = gradGlow;
-    ctx.lineWidth = this.glowWidth;
+    ctx.lineWidth = isMobile ? this.glowWidth * 0.7 : this.glowWidth;
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // 2. Mid silk body flow
-    ctx.beginPath();
-    for (let i = 0; i < pts.length; i++) {
-      i === 0 ? ctx.moveTo(pts[i].x, pts[i].y) : ctx.lineTo(pts[i].x, pts[i].y);
+    // 2. Mid silk body flow (desktop only - saves an extra stroke pass on mobile)
+    if (!isMobile) {
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        i === 0 ? ctx.moveTo(pts[i].x, pts[i].y) : ctx.lineTo(pts[i].x, pts[i].y);
+      }
+      ctx.strokeStyle = gradGlow;
+      ctx.lineWidth = Math.max(8, this.glowWidth * 0.4);
+      ctx.stroke();
     }
-    ctx.strokeStyle = gradGlow;
-    ctx.lineWidth = Math.max(8, this.glowWidth * 0.4);
-    ctx.stroke();
 
     // 3. Smooth crest stroke (feathered via gradient, zero shadowBlur CPU stall)
     ctx.beginPath();
@@ -320,23 +323,28 @@ export function initCanvas() {
   let animFrameId = null;
   let mouseX = -1, mouseY = -1;
 
-  const RIBBON_COUNT = window.innerWidth < 768 ? 4 : 7;
-  const ORB_COUNT    = window.innerWidth < 768 ? 3 : 5;
+  const isMobile = () => (W || window.innerWidth) < 768;
+  const RIBBON_COUNT = () => isMobile() ? 2 : 6;
+  const ORB_COUNT    = () => isMobile() ? 2 : 4;
 
   function build(w, h) {
     ribbons = [];
     orbs    = [];
-    for (let i = 0; i < RIBBON_COUNT; i++) {
-      ribbons.push(new SilkRibbon(w, h, i, RIBBON_COUNT, palette));
+    const mob = isMobile();
+    const rc = RIBBON_COUNT();
+    const oc = ORB_COUNT();
+    for (let i = 0; i < rc; i++) {
+      ribbons.push(new SilkRibbon(w, h, i, rc, palette));
     }
-    for (let i = 0; i < ORB_COUNT; i++) {
+    for (let i = 0; i < oc; i++) {
       orbs.push(new AuroraOrb(w, h, i));
     }
-    hexGrid = new HexShimmerGrid(w, h);
+    hexGrid = mob ? null : new HexShimmerGrid(w, h);
   }
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const mob = (window.innerWidth || W) < 768;
+    const dpr = mob ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     const el = canvas.parentElement || document.body;
     const newW = el.offsetWidth  || window.innerWidth;
     const newH = el.offsetHeight || window.innerHeight;
@@ -384,8 +392,8 @@ export function initCanvas() {
   function render(now) {
     ctx.clearRect(0, 0, W, H);
 
-    // 1. Hex shimmer grid (bottom-most, very faint)
-    if (hexGrid) hexGrid.draw(ctx, now, palette);
+    // 1. Hex shimmer grid (bottom-most, very faint, desktop only)
+    if (hexGrid && !isMobile()) hexGrid.draw(ctx, now, palette);
 
     // 2. Aurora orbs (glowing depth layer)
     ctx.globalCompositeOperation = 'screen';
@@ -420,14 +428,26 @@ export function initCanvas() {
     }
   }
 
+  // Touch-scroll optimization: pause canvas while user is dragging/scrolling on mobile
+  let scrollPauseTimer = null;
+  window.addEventListener('scroll', () => {
+    if (isMobile() && isHeroVisible) {
+      stop();
+      clearTimeout(scrollPauseTimer);
+      scrollPauseTimer = setTimeout(() => {
+        if (isHeroVisible) start();
+      }, 120);
+    }
+  }, { passive: true });
+
   const target = document.getElementById('hero') || canvas;
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(entries => {
       entries.forEach(e => {
-        isHeroVisible = e.isIntersecting;
+        isHeroVisible = e.isIntersecting && e.intersectionRatio > 0;
         isHeroVisible ? start() : stop();
       });
-    }, { threshold: 0.05 }).observe(target);
+    }, { threshold: 0 }).observe(target);
   } else {
     start();
   }

@@ -29,11 +29,7 @@
 
   /* ── Header & Navigation ── */
   .nav-container {
-<<<<<<< HEAD
     padding: 0 clamp(1.25rem, 5.5vw, 1.75rem);
-=======
-    padding: 0 var(--space-4);
->>>>>>> c48029413bf7d72927faa379b7a8a6e350723884
     gap: var(--space-3);
   }
 
@@ -84,14 +80,10 @@
 
   /* ── Section Containers & Headings ── */
   .section-container {
-<<<<<<< HEAD
     padding: var(--space-12) clamp(1.25rem, 5.5vw, 1.75rem);
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
-=======
-    padding: var(--space-14) var(--space-4);
->>>>>>> c48029413bf7d72927faa379b7a8a6e350723884
   }
 
   .section-heading {
@@ -126,19 +118,12 @@
     margin-left: auto;
     margin-right: auto;
     margin-top: 0;
-<<<<<<< HEAD
     padding: 0 clamp(1.25rem, 5.5vw, 1.75rem);
-=======
-    padding: 0 var(--space-4);
->>>>>>> c48029413bf7d72927faa379b7a8a6e350723884
     display: flex;
     flex-direction: column;
     justify-content: center;
     text-align: left;
-<<<<<<< HEAD
     box-sizing: border-box;
-=======
->>>>>>> c48029413bf7d72927faa379b7a8a6e350723884
   }
 
   .hero-telemetry-hud {
@@ -591,13 +576,9 @@
 
   /* ── Footer (#footer) ── */
   .footer-container {
-<<<<<<< HEAD
     padding: 0 clamp(1.25rem, 5.5vw, 1.75rem);
     width: 100%;
     box-sizing: border-box;
-=======
-    padding: 0 var(--space-4);
->>>>>>> c48029413bf7d72927faa379b7a8a6e350723884
   }
 
   .footer-minimal {
@@ -663,6 +644,61 @@
 
   .modal-title {
     font-size: var(--text-2xl);
+  }
+
+  /* ── Mobile Performance Engine Overrides (Zero Stutter / Smooth 60-120fps) ── */
+  /* 1. Strip expensive real-time background-blur convolution on repeating cards, stat tiles, badges, and chips */
+  .card,
+  .project-card,
+  .stat-card,
+  .about-bento-card,
+  .pillar-card,
+  .skill-category,
+  .skill-card,
+  .timeline-item,
+  .terminal-window,
+  .contact-card,
+  .telemetry-chip,
+  .telemetry-pill,
+  .filter-tab,
+  .badge,
+  .code-block,
+  .profile-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* 2. Optimize card surfaces to crisp, GPU-friendly opaque surfaces */
+  .card,
+  .project-card,
+  .stat-card,
+  .about-bento-card,
+  .pillar-card,
+  .skill-category,
+  .contact-card,
+  .timeline-content,
+  .profile-card {
+    background-color: var(--bg-card) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  [data-theme="light"] .card,
+  [data-theme="light"] .project-card,
+  [data-theme="light"] .stat-card,
+  [data-theme="light"] .about-bento-card,
+  [data-theme="light"] .pillar-card,
+  [data-theme="light"] .skill-category,
+  [data-theme="light"] .contact-card,
+  [data-theme="light"] .timeline-content,
+  [data-theme="light"] .profile-card {
+    background-color: #ffffff !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08) !important;
+  }
+
+  /* 3. Strip hover pseudo-element gradient animations on mobile touch */
+  .card::before,
+  .project-card::before {
+    animation: none !important;
   }
 }
 

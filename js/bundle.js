@@ -150,8 +150,9 @@
     }
 
     draw(ctx, time, palette) {
+      const isMobile = this.W < 768;
       const { r, g, b } = palette[this.colorKey] || palette.primary;
-      const steps = Math.ceil(this.W / 16);
+      const steps = isMobile ? Math.ceil(this.W / 28) : Math.ceil(this.W / 16);
 
       // Curve points
       const pts = [];
@@ -186,18 +187,20 @@
         i === 0 ? ctx.moveTo(pts[i].x, pts[i].y) : ctx.lineTo(pts[i].x, pts[i].y);
       }
       ctx.strokeStyle = gradGlow;
-      ctx.lineWidth = this.glowWidth;
+      ctx.lineWidth = isMobile ? this.glowWidth * 0.7 : this.glowWidth;
       ctx.lineCap = 'round';
       ctx.stroke();
 
-      // 2. Mid silk body flow
-      ctx.beginPath();
-      for (let i = 0; i < pts.length; i++) {
-        i === 0 ? ctx.moveTo(pts[i].x, pts[i].y) : ctx.lineTo(pts[i].x, pts[i].y);
+      // 2. Mid silk body flow (desktop only - saves an extra stroke pass on mobile)
+      if (!isMobile) {
+        ctx.beginPath();
+        for (let i = 0; i < pts.length; i++) {
+          i === 0 ? ctx.moveTo(pts[i].x, pts[i].y) : ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.strokeStyle = gradGlow;
+        ctx.lineWidth = Math.max(8, this.glowWidth * 0.4);
+        ctx.stroke();
       }
-      ctx.strokeStyle = gradGlow;
-      ctx.lineWidth = Math.max(8, this.glowWidth * 0.4);
-      ctx.stroke();
 
       // 3. Smooth crest stroke (feathered via gradient, zero shadowBlur CPU stall)
       ctx.beginPath();
@@ -332,21 +335,23 @@
     let animFrameId = null;
     let mouseX = -1, mouseY = -1;
 
-    const isMobile = () => W < 768;
-    const RIBBON_COUNT = () => isMobile() ? 3 : 6;
+    const isMobile = () => (W || window.innerWidth) < 768;
+    const RIBBON_COUNT = () => isMobile() ? 2 : 6;
     const ORB_COUNT    = () => isMobile() ? 2 : 4;
 
     function build(w, h) {
       ribbons = []; orbs = [];
+      const mob = isMobile();
       const rc = RIBBON_COUNT();
       const oc = ORB_COUNT();
       for (let i = 0; i < rc; i++) ribbons.push(new SilkRibbon(w, h, i, rc));
       for (let i = 0; i < oc; i++) orbs.push(new AuroraOrb(w, h, i));
-      hexGrid = new HexShimmerGrid(w, h);
+      hexGrid = mob ? null : new HexShimmerGrid(w, h);
     }
 
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const mob = (window.innerWidth || W) < 768;
+      const dpr = mob ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       const el = canvas.parentElement || document.body;
       const nW = el.offsetWidth  || window.innerWidth;
       const nH = el.offsetHeight || window.innerHeight;
@@ -388,8 +393,8 @@
     function loop(now) {
       ctx.clearRect(0, 0, W, H);
 
-      // Hex grid (deepest layer)
-      if (hexGrid) hexGrid.draw(ctx, now, palette);
+      // Hex grid (deepest layer, desktop only)
+      if (hexGrid && !isMobile()) hexGrid.draw(ctx, now, palette);
 
       // Aurora orbs (screen blend for luminous color mixing)
       ctx.globalCompositeOperation = 'screen';
@@ -420,14 +425,26 @@
       if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
     }
 
+    // Touch-scroll optimization: pause canvas while user is dragging/scrolling on mobile
+    let scrollPauseTimer = null;
+    window.addEventListener('scroll', () => {
+      if (isMobile() && isHeroVisible) {
+        stopLoop();
+        clearTimeout(scrollPauseTimer);
+        scrollPauseTimer = setTimeout(() => {
+          if (isHeroVisible) startLoop();
+        }, 120);
+      }
+    }, { passive: true });
+
     const target = document.getElementById('hero') || canvas;
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(entries => {
         entries.forEach(e => {
-          isHeroVisible = e.isIntersecting;
+          isHeroVisible = e.isIntersecting && e.intersectionRatio > 0;
           isHeroVisible ? startLoop() : stopLoop();
         });
-      }, { threshold: 0.05 }).observe(target);
+      }, { threshold: 0 }).observe(target);
     } else {
       startLoop();
     }
@@ -1086,7 +1103,7 @@
 
   function initAuroraParallax() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+    if (reduced || window.innerWidth < 768) return;
 
     const auroraEl = document.querySelector('.ambient-aurora');
     if (!auroraEl) return;
