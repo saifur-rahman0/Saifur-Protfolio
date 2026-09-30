@@ -182,6 +182,17 @@ export const FLAGSHIP_PROJECTS = [
  */
 export const COMPACT_PROJECTS = [
   {
+    id: 'movie-recommender',
+    title: 'Movie Recommender System',
+    category: 'ai',
+    language: 'Python',
+    icon: '🎬',
+    badge: 'Neural RecSys',
+    badgeClass: 'badge--ai',
+    description: 'Personalized recommender with SVD Matrix Factorization & PyTorch HybridNCF on MovieLens 20M with Gradio UI.',
+    githubUrl: 'https://github.com/saifur-rahman0/Movie-Recommender-System'
+  },
+  {
     id: 'video-class',
     title: 'Video Classification',
     category: 'ai',
