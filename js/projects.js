@@ -182,6 +182,86 @@ export const FLAGSHIP_PROJECTS = [
  */
 export const COMPACT_PROJECTS = [
   {
+    id: 'ai-workforce',
+    title: 'AI Workforce Assistant',
+    category: 'ai fullstack',
+    language: 'Python',
+    icon: '🦾',
+    badge: 'Agentic AI',
+    badgeClass: 'badge--ai',
+    description: 'Multi-service autonomous AI assistant with FastAPI, Flutter client, Windows agent & policy controls.',
+    githubUrl: 'https://github.com/saifur-rahman0/Complete_Personal_AI_Assistant'
+  },
+  {
+    id: 'otoscopic-disease',
+    title: 'Otoscopic Disease AI',
+    category: 'ai',
+    language: 'Python',
+    icon: '🩺',
+    badge: 'Medical AI',
+    badgeClass: 'badge--ai',
+    description: '5-class ear pathology classifier (EfficientNet-B0, 90.5% leak-free acc) with Grad-CAM & FastAPI.',
+    githubUrl: 'https://github.com/saifur-rahman0/Otoscopic-Disease'
+  },
+  {
+    id: 'earcare',
+    title: 'EarCare Mobile App',
+    category: 'mobile ai',
+    language: 'Dart',
+    icon: '👂',
+    badge: 'Mobile AI',
+    badgeClass: 'badge--mobile',
+    description: 'Flutter companion app for otoscopy analysis, audio hearing screening & PDF clinical reports.',
+    githubUrl: 'https://github.com/saifur-rahman0/EarCare'
+  },
+  {
+    id: 'bangla-sentiment',
+    title: 'Bangla Sentiment Distillation',
+    category: 'ai',
+    language: 'Python',
+    icon: '📊',
+    badge: 'NLP Research',
+    badgeClass: 'badge--ai',
+    description: 'Knowledge distillation study compressing BanglaBERT (8× smaller, 6× faster) on leak-free splits.',
+    githubUrl: 'https://github.com/saifur-rahman0/Analysing-Sentiment-on-Noisy-Bangla-Texts'
+  },
+  {
+    id: 'pos-system',
+    title: 'Retail POS System',
+    category: 'fullstack mobile systems',
+    language: 'Dart',
+    icon: '🧾',
+    badge: 'Desktop / API',
+    badgeClass: 'badge--fullstack',
+    description: 'Offline-first retail POS & inventory platform using Flutter desktop, Riverpod, FastAPI & PostgreSQL.',
+    githubUrl: 'https://github.com/saifur-rahman0/POS-System'
+  },
+  {
+    id: 'rgb-led-controller',
+    title: 'RGBZap — BLE LED Console',
+    category: 'systems mobile',
+    language: 'Dart',
+    icon: '💡',
+    badge: 'IoT / BLE',
+    badgeClass: 'badge--systems',
+    description: 'Flutter Windows BLE console for ELK-BLEDOM LED strips with 18 Hz queue, 29 effects & TX log.',
+    githubUrl: 'https://github.com/saifur-rahman0/RGB_LED_Controller'
+  },
+  {
+    id: 'note-taking-app',
+    title: 'Cloud Note-Taking App',
+    category: 'fullstack',
+    language: 'JavaScript',
+    icon: '📝',
+    badge: 'Full-Stack',
+    badgeClass: 'badge--fullstack',
+    description: 'Full-stack notes & posts app with JWT/RBAC, MongoDB aggregations, admin panel & vanilla JS client.',
+    githubUrl: 'https://github.com/saifur-rahman0/Note-Taking-Application-Backend',
+    primaryLabel: 'API',
+    secondaryUrl: 'https://github.com/saifur-rahman0/Note-Taking-Application-Frontend',
+    secondaryLabel: 'UI'
+  },
+  {
     id: 'movie-recommender',
     title: 'Movie Recommender System',
     category: 'ai',
@@ -344,9 +424,14 @@ export function renderCompactCards() {
       <p class="compact-card__description">${project.description}</p>
       <div class="compact-card__footer">
         <span class="lang-badge">${project.language}</span>
-        <a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" aria-label="View ${project.title} repository on GitHub">
-          <img src="assets/icons/github.svg" alt="" width="14" height="14" /> Code
-        </a>
+        <div class="compact-card__actions">
+          <a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" aria-label="View ${project.title} ${project.primaryLabel || 'repository'} on GitHub">
+            <img src="assets/icons/github.svg" alt="" width="14" height="14" /> ${project.primaryLabel || 'Code'}
+          </a>
+          ${project.secondaryUrl ? `<a href="${project.secondaryUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" aria-label="View ${project.title} ${project.secondaryLabel || 'frontend'} repository on GitHub">
+            <img src="assets/icons/github.svg" alt="" width="14" height="14" /> ${project.secondaryLabel || 'UI'}
+          </a>` : ''}
+        </div>
       </div>
     </article>
   `
